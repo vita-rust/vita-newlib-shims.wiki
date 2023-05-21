@@ -26,3 +26,44 @@ pub fn main() {
 }
 
 ```
+### Quirks and limitations
+
+First of all, if you are making anything more complicated than a `hello world` application, your application is probably going to allocate memory and have big stacks of function calls. The heap that will be used by Rust code is non-resizeable and defined at compile-time. You can change it by exporting a constant for newlib, for example this is how you would set your heap limit to 128 Mb:
+
+```rust
+#[used]
+#[export_name = "_newlib_heap_size_user"]
+pub static _NEWLIB_HEAP_SIZE_USER: u32 = 128 * 1024 * 1024;
+```
+
+Now, newlib is not the only heap that will be available in your application. Vita also has a proprietary libc implementation - sceLibc. Rust code would not use this heap, but the libraries you are going to link to might, so depending on them you might want to tweak sceLibc heap size:
+
+```rust
+#[used]
+#[export_name = "sceLibcHeapSize"]
+pub static SCE_LIBC_HEAP_SIZE: u32 = 10 * 1024 * 1024;
+```
+
+You also may want to increase the stack size of your main thread:
+
+```rust
+#[used]
+#[export_name = "sceUserMainThreadStackSize"]
+pub static SCE_USER_MAIN_THREAD_STACK_SIZE: u32 = 1 * 1024 * 1024;
+```
+
+Or just spawn a new thread:
+
+```rust
+pub fn main() {
+    std::thread::Builder::new()
+        .stack_size(32 * 1024 * 1024)
+        .spawn(move || todo!("your application logic"))
+        .expect("Unable to spawn thread")
+        .join()
+        .expect("Unable to join thread");
+}
+
+```
+
+### Tools
