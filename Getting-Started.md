@@ -24,9 +24,26 @@ use std::time::Duration;
 pub fn main() {
     std::thread::sleep(Duration::from_secs(10))
 }
-
 ```
-### Quirks and limitations
+
+### Compiling
+
+Considering that compiled std takes unreasonable space and most likely you are going to use a small subset of it, enable link time optimization and set optimization level to a maximum in your `Cargo.toml`:
+
+```toml
+[profile.release]
+panic = 'abort'
+lto = true
+opt-level = 3
+```
+
+Some `libc` calls used in Rust std are not actually provided in Vita SDK newlib. We provide shims for these functions which panic when called. You may or may not want to use them. If you have lto enabled, these calls will be optimized out. If they are not optimized out, it means that your code actually calls them implicitly, which will lead to a crash. If you are not using lto, or want to have them regardless, add a dependency to this crate:
+
+```sh
+cargo addvita-newlib-shims
+```
+
+### Quirks, limitations and issues
 
 First of all, if you are making anything more complicated than a `hello world` application, your application is probably going to allocate memory and have big stacks of function calls. The heap that will be used by Rust code is non-resizeable and defined at compile-time. You can change it by exporting a constant for newlib, for example this is how you would set your heap limit to 128 Mb:
 
