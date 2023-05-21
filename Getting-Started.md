@@ -15,3 +15,14 @@ If you want to build your `vpk` in a CI pipeline, you can use our [docker image]
 
 ## Development
 
+From here on you can write your code the same way you would write it for any other platform!
+Check our examples to see how your application can be built.
+
+```rust
+use std::time::Duration;
+
+pub fn main() {
+    std::thread::sleep(Duration::from_secs(10))
+}
+
+```
