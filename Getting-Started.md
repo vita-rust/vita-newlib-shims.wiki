@@ -26,7 +26,9 @@ pub fn main() {
 }
 ```
 
-### Compiling
+### Building
+
+#### Prerequisites
 
 Considering that compiled std takes unreasonable space and most likely you are going to use a small subset of it, enable link time optimization and set optimization level to a maximum in your `Cargo.toml`:
 
@@ -43,9 +45,66 @@ Some `libc` calls used in Rust std are not actually provided in Vita SDK newlib.
 cargo addvita-newlib-shims
 ```
 
+#### Linking
+
+To compile your application it must be statically linked to all of its dependent libraries. At the very least you will need to link against `pthread`, probably you will want to link to other libraries like `m` or `mathneon`. Rust compiler does not know which libraries provide which symbols, so you must explicitly define libraries for the linker. There are multiple ways to do this, one of the ways is defining them in your code like that:
+
+```rust
+#[link(name = "pthread", kind = "static")]
+#[link(name = "mathneon", kind = "static")]
+#[link(name = "m", kind = "static")]
+extern "C" {}
+```
+
+Or you can define them in `build.rs`:
+
+```rust
+
+fn main() {
+    println!("cargo:rustc-link-lib=pthread");
+    println!("cargo:rustc-link-lib=mathneon");
+    println!("cargo:rustc-link-lib=m");
+}
+```
+
+If you are planning to use Vita API's e.g. for graphics, audio and control, or libraries like SDL, you will probably need to link to other libraries. Here is an example of libraries one might use for a project with SDL and vitaGl:
+
+```
+pthread
+SDL2
+vitaGL
+vitashark
+SceShaccCg_stub
+SceAppMgr_stub
+SceShaccCgExt
+taihen_stub
+m
+SceIme_stub
+SceKernelDmacMgr_stub
+SceGxm_stub
+SceCtrl_stub
+SceTouch_stub
+SceHid_stub
+SceMotion_stub
+SceDisplay_stub
+SceCommonDialog_stub
+SceAudioIn_stub
+SceAudio_stub
+SceFios2_stub
+mathneon
+```
+
+#### Compiling
+
+You can compile your application for PlayStation Vita with the following command:
+
+```sh
+cargo build -Z build-std=std,panic_abort --target=armv7-sony-vita-newlibeabihf --release
+```
+
 ### Quirks, limitations and issues
 
-First of all, if you are making anything more complicated than a `hello world` application, your application is probably going to allocate memory and have big stacks of function calls. The heap that will be used by Rust code is non-resizeable and defined at compile-time. You can change it by exporting a constant for newlib, for example this is how you would set your heap limit to 128 Mb:
+First of all, if you are making anything more complicated than a `hello world` application, your application is probably going to allocate memory and have big stacks of function calls. The heap that will be used by Rust code is non-resizeable and defined at compile-time. You can change it by exporting a constant for newlib, for example, this is how you would set your heap limit to 128 Mb:
 
 ```rust
 #[used]
