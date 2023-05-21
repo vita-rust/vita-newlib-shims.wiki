@@ -6,5 +6,6 @@ Here you can find guidelines on how to start making applications for Sony PlaySt
 
 - [Getting started](1.-Getting-Started)
 - [Development](2.-Development)
-- [Running code on Vita](3.-Running-code-on-Vita)
-- [Known issues](4.-Known-Issues)
+- [Quirks](3.-Quirks)
+- [Running code on Vita](4.-Running-code-on-Vita)
+- [Known issues](5.-Known-Issues)
