@@ -3,7 +3,7 @@
 To build a rust application for PlayStation Vita you need the following installed
 
 - Rust nightly
-- Vita SDK
+- [Vita SDK](https://vitasdk.org/)
 
 Vita is a tier 3 target with std available only when compiled from source by the user, and this is possible only on nightly.
 
